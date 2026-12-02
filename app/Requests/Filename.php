@@ -28,6 +28,11 @@ namespace DLRoute\Requests;
 use DLRoute\Traits\ImageTrait;
 use DLRoute\Traits\Path;
 
+// TODO: Esta clase debe ser reescrita para permitir de forma mucho más simple
+// la subida de archivos al servidor, pero también permitir la subida de archivos por medio
+// de datos crudos enviadas por el cliente HTTP en varias peticiones, donde cada petición es
+// una parte de un archivo grande sin utilizar `multipart/form-data`.
+
 /** 
  * Permite procesar la subida de archivos al servidor.
  * 

@@ -56,7 +56,7 @@ abstract class AbstractRoute extends DLParamValueType implements RouteInterface,
      *
      * @return void
      */
-    protected static function request(string $route, callable|array|string $controller, RouteMatcher $request,  Methods $method, ?string $mimetype = null): void {
+    protected static function request(string $route, callable|array|string $controller, RouteMatcher $request, Methods $method, ?string $mimetype = null): void {
         /** @var RouteContext $route_context */
         $route_context = $request->get_context();
 
@@ -121,8 +121,8 @@ abstract class AbstractRoute extends DLParamValueType implements RouteInterface,
 
         /** @var RouteController|null $route_controller */
         $route_controller = self::$routes[(self::$is_valid_session
-            ? RouteIdentity::PRIVATE->value
-            : RouteIdentity::PUBLIC->value)
+            ? RouteIdentity::PRIVATE ->value
+            : RouteIdentity::PUBLIC ->value)
             . Server::get_method() . "|"
             . self::$route_context->registered_route] ?? null;
 
@@ -151,7 +151,7 @@ abstract class AbstractRoute extends DLParamValueType implements RouteInterface,
         $mimetype = $route_controller->mimetype;
 
         if (\class_exists($classname) && \method_exists($classname, $method_name)) {
-            
+
             $value = (new $classname)?->{$method_name}(self::$route_context->params) ?? null;
 
             header(
@@ -171,6 +171,16 @@ abstract class AbstractRoute extends DLParamValueType implements RouteInterface,
         }
     }
 
-    private static function determine_controller_type(RouteController $controller): void {
+    /**
+     * Determina el tipo de controlador a utilizar, es decir, si se trata de un controlador tipo array, de cadena
+     * o de función (callback).
+     * 
+     * @param RouteController $controller Controlador a determinar el tipo. 
+     * @return string|array|callable|null Tipo de controlador determinado.
+     */
+    private static function determine_controller_type(RouteController $controller): string|array|callable|null {
+        // TODO: Implementar la lógica para determinar el tipo de controlador.
+        
+        return null;
     }
 }

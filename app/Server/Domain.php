@@ -58,7 +58,12 @@ trait Domain {
      */
     private static ?string $hostname = null;
 
-    private const KEYS = [
+    /**
+     * Resumen de las claves de $_SERVER que se usarán para determinar el host de la petición.
+     * 
+     * @var non-empty-string[]
+     */
+    private const array KEYS = [
         "HTTP_HOST",
         "HTTP_X_FORWARDED_HOST",
         "SERVER_NAME"
