@@ -52,7 +52,8 @@ namespace DLRoute\Interfaces\Routing;
  * @copyright (c) 2026 David E Luna M
  * @license AGPL-3.0-or-later
  */
-interface LexerSymbolInterface {
+interface LexerSymbolInterface
+{
 
     /**
      * Llave de apertura `{`.
@@ -1046,27 +1047,22 @@ interface LexerSymbolInterface {
     ];
 
     /**
-     * Secuencias de escape para bytes decodificados desde `%XX`.
-     *
-     * Solo contiene los bytes que necesitan escape; el resto se guarda tal cual.
-     * Las claves son símbolos de un byte, igual que en {@see self::SYMBOL_TO_BYTE}, y se
-     * consultan con `self::ESCAPE_SEQUENCES[$symbol] ?? $symbol`.
-     *
-     *  - `/` (`0x2F`) se escapa como `\/`.
-     *  - `\` (`0x5C`) se escapa como `\\`.
-     *
-     * @var array<string,string>
-     */
-    /**
      * Bytes decodificados desde `%XX` que se sustituyen o se escapan antes de guardarse.
      *
      * Solo contiene los bytes que reciben tratamiento; cualquier otro se guarda tal cual.
      * Las claves son símbolos de un byte, igual que en {@see self::SYMBOL_TO_BYTE}, y se
      * consultan con `self::ESCAPE_SEQUENCES[$symbol] ?? $symbol`.
      *
-     *  - `NUL` (`0x00`), `LF` (`0x0A`) y `0xC0` se sustituyen por `_` (`0x5F`).
-     *  - `/` (`0x2F`) se escapa como `\/` y `\` (`0x5C`) como `\\`, de modo que un separador
-     *    decodificado nunca llega como un byte real y `\/` no es ambiguo.
+     *  - Se sustituyen por `_` (`0x5F`): los controles `NUL` (`0x00`), `BEL` (`0x07`), `HT` (`0x09`),
+     *    `LF` (`0x0A`), `CR` (`0x0D`), `ESC` (`0x1B`) y `DEL` (`0x7F`); los bytes `0xC0` y `0xC1`, que
+     *    nunca aparecen en UTF-8 válido; y la barra invertida `\` (`0x5C`).
+     *  - Se escapan con una barra invertida: `$` → `\$`, `?` → `\?` y `#` → `\#`.
+     *  - `/` (`0x2F`) se escapa como `\\/` (`0x5C 0x5C 0x2F`), no como `\/`: en bash y zsh `\/`
+     *    equivale a `/`, así que un solo escape no neutraliza la barra al pasar por un shell.
+     *
+     * Una barra invertida cruda se rechaza ({@see self::REJECTED_BYTES}) y una decodificada se
+     * sustituye por `_`, de modo que las únicas barras invertidas que puede haber en un segmento
+     * son las que inserta esta tabla.
      *
      * Aplica solo a bytes decodificados: los mismos bytes escritos crudos siguen el camino de
      * {@see self::REJECTED_BYTES}.

@@ -81,11 +81,11 @@ final class RequestURILexer extends RouterLexer {
      * Tras construir la clase padre, carga la resolución de rutas con `load_route_resolution()`.
      */
     private function __construct() {
-        
+
         parent::__construct(
             uri: PHP_SAPI === 'cli'
-                ? $this->get_options()
-                : ($_SERVER['REQUEST_URI'] ?? "/"),
+            ? $this->get_options()
+            : ($_SERVER['REQUEST_URI'] ?? "/"),
             method: null,
             capture_query_string: true
         );
