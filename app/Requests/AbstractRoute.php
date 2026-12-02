@@ -135,6 +135,7 @@ abstract class AbstractRoute extends DLParamValueType implements RouteInterface,
 
         $controller = $route_controller->controller;
 
+        // Permite determinar el tipo de controlador a utilizar. Implica crear una clase DTO para el controlador.
         self::determine_controller_type($route_controller);
 
         if (!\is_array($controller)) {
@@ -180,7 +181,7 @@ abstract class AbstractRoute extends DLParamValueType implements RouteInterface,
      */
     private static function determine_controller_type(RouteController $controller): string|array|callable|null {
         // TODO: Implementar la lógica para determinar el tipo de controlador.
-        
+
         return null;
     }
 }

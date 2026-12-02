@@ -61,35 +61,35 @@ interface LexerSymbolInterface
      *
      * @var non-empty-string
      */
-    public const BRACKET_OPEN = "\x7b";
+    public const string BRACKET_OPEN = "\x7b";
 
     /**
      * Llave de cierre `}` — marca el fin de un segmento paramétrico en la ruta.
      *
      * @var non-empty-string
      */
-    public const BRACKET_CLOSE = "\x7d";
+    public const string BRACKET_CLOSE = "\x7d";
 
     /**
      * Signo de interrogación `?` — indica que el parámetro precedente es opcional.
      *
      * @var non-empty-string 
      */
-    public const OPTIONAL_PARAMETER = "\x3f";
+    public const string OPTIONAL_PARAMETER = "\x3f";
 
     /**
      * Espacio en blanco
      * 
      * @var non-empty-string
      */
-    public const WHITE_SPACE = "\x20";
+    public const string WHITE_SPACE = "\x20";
 
     /**
      * Barra diagonal derecha `/`
      * 
      * @var non-empty-string
      */
-    public const SLASH = "\x2f";
+    public const string SLASH = "\x2f";
 
     /**
      * Separador entre parámetros del querystring.
@@ -102,7 +102,7 @@ interface LexerSymbolInterface
      *
      * @var string
      */
-    public const QUERY_SEPARATOR = "\x26";
+    public const string QUERY_SEPARATOR = "\x26";
 
     /**
      * Separador entre el nombre y el valor de un parámetro del querystring.
@@ -115,7 +115,7 @@ interface LexerSymbolInterface
      *
      * @var string
      */
-    public const QUERY_ASSIGN = "\x3d";
+    public const string QUERY_ASSIGN = "\x3d";
 
     /**
      * Carácter de guion bajo (underscore).
@@ -128,7 +128,7 @@ interface LexerSymbolInterface
      *
      * @var string
      */
-    public const UNDERSCORE = "\x5f";
+    public const string UNDERSCORE = "\x5f";
 
     /**
      * Representa el carácter de arroba ('@') expresado mediante su valor hexadecimal en Notación ASCII (0x40).
@@ -138,7 +138,7 @@ interface LexerSymbolInterface
      *
      * @var string
      */
-    public const AT_SIGN = "\x40";
+    public const string AT_SIGN = "\x40";
 
     /**
      * Carácter de tabulación horizontal (Horizontal Tab, HT).
@@ -148,7 +148,7 @@ interface LexerSymbolInterface
      *
      * @var string
      */
-    public const TAB = "\x09";
+    public const string TAB = "\x09";
 
     /**
      * Tabla de conversión directa de valores de byte a símbolos.
