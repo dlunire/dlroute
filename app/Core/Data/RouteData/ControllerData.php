@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace DLRoute\Core\Data\RouteData;
 
-use ControllerType;
+use DLRoute\Enums\ControllerType;
 use DLRoute\Interfaces\Routing\LexerSymbolInterface;
 
 /**
@@ -21,21 +21,6 @@ use DLRoute\Interfaces\Routing\LexerSymbolInterface;
 final class ControllerData implements LexerSymbolInterface {
 
     /**
-     * Cadena de texto que representa el controlador a invocar, siempre que no sea un `array` o `callable`.
-     * 
-     * @var non-empty-string
-     */
-    private readonly string $public_string_controller;
-
-    /**
-     * Cadena de texto que representa el controlador que requiere autenticación, siempre que no sea un
-     * `array` o `callable`.
-     * 
-     * @var non-empty-string|null
-     */
-    private readonly ?string $private_string_controller;
-
-    /**
      * Cantidad de bytes del controlador a ser analizado.
      * 
      * @var int $size
@@ -50,43 +35,21 @@ final class ControllerData implements LexerSymbolInterface {
     private int $offset = 0;
 
     /**
-     * Array que representa el controlador a invocar, siempre que no sea un `string` o `callable`.
-     * 
-     * @var non-empty-array
-     */
-    private readonly array $array_controller;
-
-    /**
-     * Función callback que representa el controlador a invocar, siempre que no sea un `string` o `array`.
-     * 
-     * @var mixed $callable_controller;
-     */
-    private readonly mixed $callable_controller;
-
-    /**
      * Tipo de controlador en el contexto público.
      * 
-     * @var ControllerType $public_controller_type
+     * @var ControllerType $controller_type
      */
-    public readonly ControllerType $public_controller_type;
-
-    /**
-     * Tipo de controlador en el contexto privado.
-     * 
-     * @var ControllerType $private_controller_type
-     */
-    public readonly ControllerType $private_controller_type;
+    public readonly ControllerType $controller_type;
 
     /**
      * Crea una instancia del controlador con el contexto del controlador.
      * 
-     * @param ControllerContext $controller_context Contexto del controlador
+     * @param RouteController $route_controller Contexto del controlador
      */
     private function __construct(
-        private readonly ControllerContext $controller_context
+        private readonly RouteController $route_controller
     ) {
-        $this->public_string_controller = $this->controller_context->public_controller;
-        $this->private_string_controller = $this->controller_context->private_controller;
+        $this->load_controller_type();
     }
 
     /**
@@ -97,8 +60,7 @@ final class ControllerData implements LexerSymbolInterface {
      * @return void
      */
     private function load_controller_type(): void {
-        $this->public_determine_controller_type();
-        $this->private_determine_controller_type();
+        $this->determine_controller_type();
     }
 
     /**
@@ -107,60 +69,33 @@ final class ControllerData implements LexerSymbolInterface {
      * 
      * @return void
      */
-    private function public_determine_controller_type(): void {
-        if (\is_array($this->controller_context->public_controller)) {
-            $this->public_controller_type = ControllerType::Array;
+    private function determine_controller_type(): void {
+        if (\is_array($this->route_controller->controller)) {
+            $this->controller_type = ControllerType::Array;
             return;
         }
 
-        if (\is_callable($this->controller_context->public_controller)) {
-            $this->public_controller_type = ControllerType::Callable;
+        if (\is_callable($this->route_controller->controller)) {
+            $this->controller_type = ControllerType::Callable;
             return;
         }
 
-        if (!\is_string($this->controller_context->public_controller)) {
-            $this->public_controller_type = ControllerType::Undefined;
+        if (!\is_string($this->route_controller->controller)) {
+            $this->controller_type = ControllerType::UndefinedController;
             return;
         }
 
-        $this->scanner(string_controller: $this->controller_context->public_controller);
+        $this->scanner(string_controller: $this->route_controller->controller);
     }
-
-    /**
-     * Determina y carga el tipo de controlador que debe ejecutar en un 
-     * contexto con autenticación.
-     * 
-     * @return void
-     */
-    private function private_determine_controller_type(): void {
-        if (\is_array($this->controller_context->private_controller)) {
-            $this->private_controller_type = ControllerType::Array;
-            return;
-        }
-
-        if (\is_callable($this->controller_context->private_controller)) {
-            $this->private_controller_type = ControllerType::Callable;
-            return;
-        }
-
-        if (!\is_string($this->controller_context->private_controller)) {
-            $this->private_controller_type = ControllerType::Undefined;
-            return;
-        }
-
-        $this->scanner(string_controller: $this->controller_context->private_controller, is_public: false);
-    }
-
 
     /**
      * Escanea la cadena que será el controlador para determinar si cumple con el formato
      * `\Ruta\TestController@method`.
      * 
      * @param string $string_controller Controlador en formato de cadena.
-     * @param bool $is_public Indica si el controlador debe ser público o no.
      * @return void
      */
-    private function scanner(string $string_controller, bool $is_public = true): void {
+    private function scanner(string $string_controller): void {
         /** @var int $size */
         $size = \strlen($string_controller);
 
@@ -178,25 +113,33 @@ final class ControllerData implements LexerSymbolInterface {
             $symbol = $string_controller[$offset];
 
             if ($symbol === self::AT_SIGN) {
-                $string_controller_name = \substr($string_controller, 0, $size - $offset);
-                $method_controller_name = \substr($string_controller, $offset);
+                $string_controller_name = \substr($string_controller, 0, $offset);
+                $method_controller_name = \substr($string_controller, $offset + 1);
                 break;
             }
 
-
             $offset++;
         }
+
+        if ($string_controller_name === null) {
+            $string_controller_name = $string_controller;
+        }
+
+        // TODO: debe eliminarse de aquí en cuanto se terminen las pruebas
+        echo "CONTROLLER NAME: {$string_controller_name}\n";
+        echo "METHOD NAME: {$method_controller_name}\n";
+        exit;
     }
 
     /**
      * Crea una instancia con el contexto del controlador a ser evaluado 
      * 
-     * @param ControllerContext $controller_context Contexto del controlador.
+     * @param RouteController $route_controller Contexto del controlador.
      * @return ControllerData
      */
-    public static function new(ControllerContext $controller_context): self {
+    public static function new(RouteController $route_controller): self {
         return new static(
-            controller_context: $controller_context
+            route_controller: $route_controller
         );
     }
 }

@@ -54,11 +54,8 @@ final class TestController extends Controller {
 
    public function persons(RouteParam $params): array {
       return [
-         "name" => $params->firstname->decoded_value,
-         "lastname" => $params->lastname->decoded_value,
-         "route" => Server::get_route(),
-         "host" => Server::get_host(),
-         "server" => $_SERVER
+         "params" => $params,
+         "status" => "Ok"
       ];
    }
 

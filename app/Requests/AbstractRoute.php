@@ -25,7 +25,9 @@
 
 namespace DLRoute\Requests;
 
+use ControllerType;
 use DLAuth\Data\SessionData;
+use DLRoute\Core\Data\RouteData\ControllerData;
 use DLRoute\Core\Data\RouteData\RouteContext;
 use DLRoute\Core\Data\RouteData\RouteController;
 use DLRoute\Core\Routing\Automaton\Route\RouteMatcher;
@@ -182,6 +184,7 @@ abstract class AbstractRoute extends DLParamValueType implements RouteInterface,
     private static function determine_controller_type(RouteController $controller): string|array|callable|null {
         // TODO: Implementar la lógica para determinar el tipo de controlador.
 
+         ControllerData::new($controller);
         return null;
     }
 }

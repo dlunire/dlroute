@@ -20,8 +20,8 @@ header(
 
 try {
     Route::get(
-        route: '/persons/{firstname?}/{lastname?}',
-        controller: [TestController::class, 'persons'],
+        route: '/performance',
+        controller: TestController::class . "@index",
         mimetype: 'application/json'
     );
     Route::cli(

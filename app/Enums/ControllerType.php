@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace DLRoute\Enums;
+
 /**
  * Tipo de controlador determinado durante el despacho de la ruta que ejecutará 
  * el controlador asociado.
@@ -46,8 +48,17 @@ enum ControllerType {
     case String;
 
     /**
-     * Para los controladores que no han sido definidos. No tiene que ver con el método del controlador
-     * en sí mismo, sino de la clase que funciona como controlador.
+     * Se da cuando no se pudo obtener el nombre del controlador (en este caso, la clase
+     * es el controlador)
      */
-    case Undefined;
+    case UndefinedController;
+
+    /**
+     * Es el resultado de no tener definido un método o función que tiene que ser ejecutada por medio
+     * de una registrada.
+     * 
+     * El controlador ya estaba definido si se trataba de un formato `Controller@method` o
+     * `[Controller::class, 'index']`
+     */
+    case UndefinedMethod;
 }
