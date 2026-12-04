@@ -123,8 +123,8 @@ abstract class AbstractRoute extends DLParamValueType implements RouteInterface,
 
         /** @var RouteController|null $route_controller */
         $route_controller = self::$routes[(self::$is_valid_session
-            ? RouteIdentity::PRIVATE ->value
-            : RouteIdentity::PUBLIC ->value)
+            ? RouteIdentity::PRIVATE->value
+            : RouteIdentity::PUBLIC->value)
             . Server::get_method() . "|"
             . self::$route_context->registered_route] ?? null;
 
@@ -179,12 +179,9 @@ abstract class AbstractRoute extends DLParamValueType implements RouteInterface,
      * o de función (callback).
      * 
      * @param RouteController $controller Controlador a determinar el tipo. 
-     * @return string|array|callable|null Tipo de controlador determinado.
+     * @return ControllerData Tipo de controlador determinado.
      */
-    private static function determine_controller_type(RouteController $controller): string|array|callable|null {
-        // TODO: Implementar la lógica para determinar el tipo de controlador.
-
-         ControllerData::new($controller);
-        return null;
+    private static function determine_controller_type(RouteController $controller): ControllerData {
+        return ControllerData::new($controller);
     }
 }
