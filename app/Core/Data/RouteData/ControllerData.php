@@ -21,18 +21,13 @@ use DLRoute\Interfaces\Routing\LexerSymbolInterface;
 final class ControllerData implements LexerSymbolInterface {
 
     /**
-     * Cantidad de bytes del controlador a ser analizado.
      * 
-     * @var int $size
+     * 
+     * @var mixed
      */
-    private readonly int $size;
+    public readonly mixed $controller;
 
-    /**
-     * Posición del cursor.
-     * 
-     * @var int
-     */
-    private int $offset = 0;
+    public readonly ?string $method;
 
     /**
      * Tipo de controlador en el contexto público.
@@ -71,7 +66,7 @@ final class ControllerData implements LexerSymbolInterface {
      */
     private function determine_controller_type(): void {
         if (\is_array($this->route_controller->controller)) {
-            $this->controller_type = ControllerType::Array;
+            $this->load_array_controller($this->route_controller->controller);
             return;
         }
 
@@ -85,7 +80,35 @@ final class ControllerData implements LexerSymbolInterface {
             return;
         }
 
-        $this->scanner(string_controller: $this->route_controller->controller);
+        $this->load_string_controller(
+            string_controller: $this->route_controller->controller
+        );
+    }
+
+    /**
+     * Carga el controlador con el formto `[Controller::test, 'method']`.
+     * 
+     * @param mixed $array_controller
+     * @return void
+     */
+    private function load_array_controller(array $array_controller): void {
+        /** @var non-empty-string|null $controller_name */
+        $controller_name = $array_controller[0] ?? null;
+
+        /** @var non-empty-string|null $method_name */
+        $method_name = $array_controller[1] ?? null;
+
+        if (!\is_string($controller_name) || \trim($controller_name) === '') {
+            $this->controller_type = ControllerType::UndefinedController;
+            return;
+        }
+
+        if (!\is_string($method_name) || \trim($method_name) === '') {
+            $this->controller_type = ControllerType::UndefinedMethod;
+        }
+
+        $this->controller_type = ControllerType::Array;
+
     }
 
     /**
@@ -95,7 +118,13 @@ final class ControllerData implements LexerSymbolInterface {
      * @param string $string_controller Controlador en formato de cadena.
      * @return void
      */
-    private function scanner(string $string_controller): void {
+    private function load_string_controller(string $string_controller): void {
+
+        if (\trim($string_controller) === '') {
+            $this->controller_type = ControllerType::UndefinedController;
+            return;
+        }
+
         /** @var int $size */
         $size = \strlen($string_controller);
 
@@ -113,22 +142,27 @@ final class ControllerData implements LexerSymbolInterface {
             $symbol = $string_controller[$offset];
 
             if ($symbol === self::AT_SIGN) {
-                $string_controller_name = \substr($string_controller, 0, $offset);
-                $method_controller_name = \substr($string_controller, $offset + 1);
+                $string_controller_name = \trim(
+                    string: \substr($string_controller, 0, $offset)
+                );
+
+                $method_controller_name = \trim(
+                    string: \substr($string_controller, $offset + 1)
+                );
+
                 break;
             }
 
             $offset++;
         }
 
-        if ($string_controller_name === null) {
+        if ($string_controller_name === null || \trim($method_controller_name) === '') {
             $string_controller_name = $string_controller;
+            $this->controller_type = ControllerType::UndefinedMethod;
+            return;
         }
 
-        // TODO: debe eliminarse de aquí en cuanto se terminen las pruebas
-        echo "CONTROLLER NAME: {$string_controller_name}\n";
-        echo "METHOD NAME: {$method_controller_name}\n";
-        exit;
+        $this->controller_type = ControllerType::String;
     }
 
     /**
