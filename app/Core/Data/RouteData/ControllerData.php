@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DLRoute\Core\Data\RouteData;
 
 use DLRoute\Enums\ControllerType;
+use DLRoute\Errors\RouteException;
 use DLRoute\Interfaces\Routing\LexerSymbolInterface;
 
 /**
@@ -21,12 +22,20 @@ use DLRoute\Interfaces\Routing\LexerSymbolInterface;
 final class ControllerData implements LexerSymbolInterface {
 
     /**
-     * 
-     * 
-     * @var mixed
+     * Identificador de la clase controladora.
+     *
+     * Contiene el nombre de la clase responsable de gestionar la solicitud.
+     *
+     * @var non-empty-string|null $controller
      */
-    public readonly mixed $controller;
+    public readonly ?string $controller;
 
+    /**
+     * Nombre del método del controlador o de una función independiente
+     * que será ejecutada.
+     *
+     * @var non-empty-string|null $method
+     */
     public readonly ?string $method;
 
     /**
@@ -72,6 +81,7 @@ final class ControllerData implements LexerSymbolInterface {
 
         if (\is_callable($this->route_controller->controller)) {
             $this->controller_type = ControllerType::Callable;
+            $this->load_callable_controller($this->route_controller->controller);
             return;
         }
 
@@ -86,9 +96,19 @@ final class ControllerData implements LexerSymbolInterface {
     }
 
     /**
-     * Carga el controlador con el formto `[Controller::test, 'method']`.
-     * 
-     * @param mixed $array_controller
+     * Carga y valida la definición de un controlador basado en un arreglo.
+     *
+     * Espera una estructura compuesta por el nombre de la clase controladora
+     * y el nombre del método que deberá ejecutarse:
+     *
+     *     [Controller::class, 'method']
+     *
+     * Verifica que ambos elementos sean cadenas no vacías y establece
+     * el tipo de controlador correspondiente según el resultado
+     * de la validación.
+     *
+     * @param non-empty-string[] $array_controller Definición del controlador.
+     *
      * @return void
      */
     private function load_array_controller(array $array_controller): void {
@@ -105,23 +125,36 @@ final class ControllerData implements LexerSymbolInterface {
 
         if (!\is_string($method_name) || \trim($method_name) === '') {
             $this->controller_type = ControllerType::UndefinedMethod;
+            return;
         }
 
         $this->controller_type = ControllerType::Array;
-
     }
 
     /**
-     * Escanea la cadena que será el controlador para determinar si cumple con el formato
-     * `\Ruta\TestController@method`.
-     * 
-     * @param string $string_controller Controlador en formato de cadena.
+     * Analiza la definición textual de un controlador y extrae sus componentes.
+     *
+     * Espera una cadena con el formato:
+     * ```
+     * \Namespace\Controller@method
+     * ```
+     *
+     * Identifica el separador `@` para distinguir el nombre de la clase controladora del método que deberá
+     * ejecutarse. Valida ambos componentes y actualiza las propiedades correspondientes junto con el tipo
+     * de controlador.
+     *
+     * Si la cadena está vacía o no contiene una definición válida del método, establece los valores
+     * predeterminados y clasifica el controlador según el estado detectado.
+     *
+     * @param string $string_controller Definición textual del controlador.
      * @return void
      */
     private function load_string_controller(string $string_controller): void {
+        $string_controller = \trim($string_controller);
 
-        if (\trim($string_controller) === '') {
+        if ($string_controller === '') {
             $this->controller_type = ControllerType::UndefinedController;
+            $this->load_controller_default();
             return;
         }
 
@@ -156,13 +189,49 @@ final class ControllerData implements LexerSymbolInterface {
             $offset++;
         }
 
-        if ($string_controller_name === null || \trim($method_controller_name) === '') {
-            $string_controller_name = $string_controller;
-            $this->controller_type = ControllerType::UndefinedMethod;
-            return;
+        if ($string_controller_name !== null && $string_controller[$size - 1] === self::AT_SIGN) {
+            throw new RouteException("El símbolo «@» no puede estar al final de la cadena de texto del controlador");
         }
 
+        if (($string_controller_name === null) || $method_controller_name === '') {
+            $string_controller_name = $string_controller;
+            $this->controller = $string_controller_name;
+            $this->load_controller_default(
+                exclude_controller: true
+            );
+
+            // $this->controller_type = ControllerType::UndefinedMethod;
+            // return;
+        }
+
+        // $this->controller = $string_controller_name;
+        // $this->method = $method_controller_name;
+
+        echo "CONTROLLER NAME: " . ($string_controller_name ?? "null") . "\n";
+        echo "METHOD NAME: " . ($method_controller_name ?? "null") . "\n";
+        exit;
+
         $this->controller_type = ControllerType::String;
+    }
+
+    private function load_callable_controller(callable $callback): void {
+    }
+
+    /**
+     * Inicializa los componentes del controlador con sus valores por defecto.
+     *
+     * Establece el método en `null` y, si `$exclude_controller` es `false`, también establece el
+     * controlador en `null`.
+     *
+     * @param bool $exclude_controller Excluye al controlador de la asignación del valor `null` cuando es `true`.
+     * @return void
+     */
+    private function load_controller_default(bool $exclude_controller = false): void {
+        if (!$exclude_controller) {
+            $this->controller = null;
+        }
+
+        $this->method = null;
     }
 
     /**
