@@ -18,3 +18,16 @@ vendor
 uploads
 storage
 public/subdirectorio
+
+# Elementos a ser ignorados
+*.bin
+*.iso
+commits
+commit.md
+dlunire.php
+dlunire-os.php
+fragment.txt
+info.txt
+question.md
+read.php
+build.sh
