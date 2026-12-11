@@ -234,18 +234,24 @@ class DLServer implements ServerInterface, RouteLexerInterface
                 /** @var int $lexeme_length Tamaño del segmento extraído */
                 $lexeme_length = $offset - $start_offset;
 
-                // Salto de seguridad: ignora segmentos vacíos consecutivos
-                if ($lexeme_length < 1) {
+                // Salto de seguridad: ignora segmentos vacíos consecutivos al encontrar SLASH
+                // No saltar en el final de cadena si no es una barra (segmento final de 1 carácter)
+                if ($lexeme_length < 1 && self::SLASH === $byte) {
                     $offset++;
                     $start_offset = $offset;
                     continue;
                 }
 
+                // Barra diagonal final (trailing slash): procesar segmento anterior sin incluir la barra
+                $is_trailing_slash = $end && self::SLASH === $byte;
+
                 // Extracción, decodificación y limpieza del token
+                // En trailing slash usamos lexeme_length (excluye la barra), en end normal usamos +1 (incluye último carácter)
+                $extract_length = $is_trailing_slash ? $lexeme_length : ($end ? $lexeme_length + 1 : $lexeme_length);
                 $lexeme = \substr(
                     $input,
                     $start_offset,
-                    $end ? $lexeme_length + 1 : $lexeme_length,
+                    $extract_length,
                 );
                 $lexeme = urldecode($lexeme);
                 $lexeme = trim($lexeme);

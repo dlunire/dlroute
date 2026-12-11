@@ -6,6 +6,25 @@ Este proyecto sigue el formato de [Keep a Changelog](https://keepachangelog.com/
 
 ---
 
+## [2.0.4] - 2026-12-11
+
+### Fixed / Corregido
+
+- **`DLServer::remove_duplicate_slash()` — pérdida de parámetro de un carácter:** se corrigió el analizador léxico que normaliza las rutas para que no descarte el último segmento cuando tiene exactamente un carácter (ej. `/ruta/d`).
+  - El bug ocurría porque al alcanzar el último byte de la cadena, `$lexeme_length` era 0 y la condición de salto lo ignoraba.
+  - Con 2+ caracteres (`/ruta/dd`) funcionaba correctamente porque `$lexeme_length = 1`.
+  - Se añadió manejo explícito para `trailing slash` (`/ruta/d/`) preservando el segmento anterior sin incluir la barra final.
+
+### Changed / Cambiado
+
+- **README.md:** reescritura completa con enfoque técnico y profesional.
+  - Eliminada la sección de patrocinadores y llamado a financiamiento.
+  - Reestructurado para destacar la arquitectura basada en teoría de lenguajes formales (autómata finito, analizador léxico, aritmética de posición de bytes).
+  - Añadida tabla comparativa de características frente a FastRoute, Symfony Router y Laravel Router.
+  - Actualizada la referencia de licencia a AGPL-3.0.
+
+---
+
 ## [2.0.2] - 2026-08-02
 
 Se incorpora la biblioteca `DLAuth` para autenticar al usuario o al cliente HTTP.
