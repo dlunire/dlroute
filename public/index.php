@@ -21,7 +21,7 @@ header(
 try {
     Route::get(
         route: '/performance',
-        controller: TestController::class . "@",
+        controller: TestController::class . "@index",
         mimetype: 'application/json'
     );
 
