@@ -207,9 +207,9 @@ final class ControllerData implements LexerSymbolInterface {
         // $this->controller = $string_controller_name;
         // $this->method = $method_controller_name;
 
-        echo "CONTROLLER NAME: " . ($string_controller_name ?? "null") . "\n";
-        echo "METHOD NAME: " . ($method_controller_name ?? "null") . "\n";
-        exit;
+        // echo "CONTROLLER NAME: " . ($string_controller_name ?? "null") . "\n";
+        // echo "METHOD NAME: " . ($method_controller_name ?? "null") . "\n";
+        // exit;
 
         $this->controller_type = ControllerType::String;
     }

@@ -21,12 +21,6 @@ header(
 try {
     Route::get(
         route: '/performance',
-        controller: TestController::class . "@index",
-        mimetype: 'application/json'
-    );
-
-    Route::cli(
-        route: '/add/{domain?}', // Una prueba para Claude
         controller: [TestController::class, 'index']
     );
 

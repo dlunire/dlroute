@@ -45,20 +45,17 @@ final class TestController extends Controller {
    # Esta clase tiene el propósito de ser utilizada para pruebas
 
    public function index(RouteParam $params): array {
-
-      return [
-         "domain" => $params->domain->decoded_value,
-         "route" => Server::get_route(),
-      ];
-   }
-
-   public function persons(RouteParam $params): array {
       return [
          "params" => $params,
          "status" => "Ok"
       ];
    }
 
+   /**
+    * Ejecución de pruebas binarias.
+   
+    * @return never
+    */
    public function binary_test(): void {
       BinaryTest::from()->execute_test();
 
