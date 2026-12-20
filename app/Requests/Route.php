@@ -225,46 +225,46 @@ final class Route extends AbstractRoute implements RouteInterface {
         return self::from();
     }
 
-    public static function match(array $methods, RouteHandler $route): void {
+    // public static function match(array $methods, RouteHandler $route): void {
 
-        if (\count($methods) < 1) {
-            throw new RouteException("Debe definir, al menos, un método HTTP", 500);
-        }
+    //     if (\count($methods) < 1) {
+    //         throw new RouteException("Debe definir, al menos, un método HTTP", 500);
+    //     }
 
-        /**
-         * Filtros listos para ser utilizado para los métodos HTTP
-         * que comparten la misma ruta.
-         * 
-         * @var array<string,string> $filters
-         */
-        $filters = $route->handler_filters;
+    //     /**
+    //      * Filtros listos para ser utilizado para los métodos HTTP
+    //      * que comparten la misma ruta.
+    //      * 
+    //      * @var array<string,string> $filters
+    //      */
+    //     $filters = $route->handler_filters;
 
-        /**
-         * Devuelve la cantidad de tipos definidos en `RouteHandler::filter_by_type(...)`
-         * 
-         * @var int $quantity
-         */
-        $quantity = $route->get_quantity();
+    //     /**
+    //      * Devuelve la cantidad de tipos definidos en `RouteHandler::filter_by_type(...)`
+    //      * 
+    //      * @var int $quantity
+    //      */
+    //     $quantity = $route->get_quantity();
 
-        foreach ($methods as $method) {
-            if (!($method instanceof Methods)) {
-                /** @var non-empty-string $fragment */
-                $fragment = print_r($method, true);
-                throw new RouteException("DLRoute::match: Se esperaba «DLRoute\Enums\Methods» como elemento de «\$methods». En su lugar se recibió «{$fragment}»");
-            }
+    //     foreach ($methods as $method) {
+    //         if (!($method instanceof Methods)) {
+    //             /** @var non-empty-string $fragment */
+    //             $fragment = print_r($method, true);
+    //             throw new RouteException("DLRoute::match: Se esperaba «DLRoute\Enums\Methods» como elemento de «\$methods». En su lugar se recibió «{$fragment}»");
+    //         }
 
-            /** @var non-empty-string $method_name */
-            $method_name = \strtolower($method->value);
+    //         /** @var non-empty-string $method_name */
+    //         $method_name = \strtolower($method->value);
 
-            if ($quantity > 0) {
-                self::{$method_name}($route->uri, $route->controller, $route->data, $route->mime_type)
-                    ->filter_by_type($filters);
-                continue;
-            }
+    //         if ($quantity > 0) {
+    //             self::{$method_name}($route->uri, $route->controller, $route->data, $route->mime_type)
+    //                 ->filter_by_type($filters);
+    //             continue;
+    //         }
 
-            self::{$method_name}($route->uri, $route->controller, $route->data, $route->mime_type);
-        }
-    }
+    //         self::{$method_name}($route->uri, $route->controller, $route->data, $route->mime_type);
+    //     }
+    // }
 
     private static function from(): self {
         if (!(self::$instance instanceof self)) {

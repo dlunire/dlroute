@@ -1,4 +1,5 @@
 <?php
+
 ini_set(
     option: "display_errors",
     value: 1
@@ -9,9 +10,9 @@ use DLRoute\Requests\Route;
 use DLRoute\Requests\AbstractRoute;
 use DLRoute\Test\TestController;
 
-require_once dirname(
+include(dirname(
     path: __DIR__
-) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
+) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php');
 
 header(
     header: "Content-type: text/plain"

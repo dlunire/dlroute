@@ -28,8 +28,6 @@ declare(strict_types=1);
 namespace DLRoute\Test;
 
 use DLRoute\Config\Controller;
-use DLRoute\Core\Data\RouteData\RouteParam;
-use DLRoute\Server\Server;
 
 /**
  * Es un controlador de prueba para verificar que el sistema
@@ -44,9 +42,8 @@ use DLRoute\Server\Server;
 final class TestController extends Controller {
    # Esta clase tiene el propósito de ser utilizada para pruebas
 
-   public function index(RouteParam $params): array {
+   public function index(): array {
       return [
-         "params" => $params,
          "status" => "Ok"
       ];
    }
