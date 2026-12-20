@@ -28,6 +28,9 @@ declare(strict_types=1);
 namespace DLRoute\Test;
 
 use DLRoute\Config\Controller;
+use DLRoute\Core\Data\QueryParam;
+use DLRoute\Core\Data\RouteData\RouteParam;
+use DLRoute\Core\Routing\Automaton\Route\RequestURILexer;
 
 /**
  * Es un controlador de prueba para verificar que el sistema
@@ -42,9 +45,11 @@ use DLRoute\Config\Controller;
 final class TestController extends Controller {
    # Esta clase tiene el propósito de ser utilizada para pruebas
 
-   public function index(): array {
+   public function index(RouteParam $params): array {
       return [
-         "status" => "Ok"
+         "status" => "Ok",
+         "info" => $params->info->decoded_value,
+         "params" => RequestURILexer::from()->get_route_resolution()
       ];
    }
 

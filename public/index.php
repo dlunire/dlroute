@@ -20,8 +20,8 @@ header(
 
 
 try {
-    Route::get(
-        route: '/performance',
+    Route::cli(
+        route: '/performance/{info}',
         controller: [TestController::class, 'index']
     );
 
